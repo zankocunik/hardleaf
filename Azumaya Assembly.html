@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Azumaya — Assembly Sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #efe7d6;
+    --ink: #2a2017;
+    --muted: #8a7c66;
+    --line: rgba(60, 44, 28, 0.22);
+    --chip: rgba(247, 243, 236, 0.78);
+    --accent: #9a5a33;
+    --serif: 'Shippori Mincho', Georgia, serif;
+    --jp: 'Shippori Mincho', serif;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --transition: 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  /* ---- mood overrides ---- */
+  body[data-theme="dusk"] {
+    --bg: #14161d;
+    --ink: #efe6d6;
+    --muted: #9a8f7d;
+    --line: rgba(230, 210, 180, 0.20);
+    --chip: rgba(22, 24, 32, 0.72);
+    --accent: #e8a25a;
+  }
+  body[data-theme="sumi"] {
+    --bg: #e8e7e2;
+    --ink: #24252a;
+    --muted: #807f78;
+    --line: rgba(40, 40, 44, 0.18);
+    --chip: rgba(244, 244, 240, 0.8);
+    --accent: #4a4640;
+  }
+
+  html { scroll-behavior: auto; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    overflow-x: hidden;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* ---- progress bar ---- */
+  #progress-track {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 300;
+    background: var(--line);
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: var(--accent);
+    transition: width 0.06s linear, background var(--transition);
+  }
+
+  /* ---- header ---- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+    padding: 1.15rem 1.8rem 1rem;
+    display: flex; justify-content: space-between; align-items: baseline;
+    pointer-events: none;
+  }
+  header .brand { display: flex; align-items: baseline; gap: 0.7rem; }
+  header .mark {
+    font-family: var(--jp); font-size: 1.15rem; font-weight: 700;
+    color: var(--ink); letter-spacing: 0.04em;
+  }
+  header .title {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  #phase-counter {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+    color: var(--muted);
+    display: flex; align-items: baseline; gap: 0.5rem;
+  }
+  #phase-counter b { color: var(--ink); font-weight: 500; }
+
+  /* ---- canvas ---- */
+  #scroll-driver { height: 880vh; }
+  #stage {
+    position: sticky; top: 0; height: 100vh; width: 100%;
+    overflow: hidden;
+  }
+  canvas#c { display: block; width: 100%; height: 100vh; }
+
+  /* ---- callouts (SVG leader lines + html cards) ---- */
+  #leaders {
+    position: fixed; inset: 0; z-index: 90; pointer-events: none;
+    width: 100%; height: 100%;
+  }
+  #leaders line { stroke: var(--ink); stroke-width: 1; opacity: 0.5; }
+  #leaders circle { fill: var(--accent); }
+
+  #callouts { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+  .callout {
+    position: absolute; opacity: 0; transform: translateY(4px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    white-space: nowrap;
+    will-change: opacity, transform, left, top;
+  }
+  .callout.show { opacity: 1; transform: translateY(0); }
+  .callout .row { display: flex; align-items: baseline; gap: 0.5rem; }
+  .callout .jp {
+    font-family: var(--jp); font-weight: 700; font-size: 1.7rem;
+    line-height: 1; color: var(--ink); letter-spacing: 0.04em;
+  }
+  .callout .romaji {
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .callout .en {
+    font-family: var(--serif); font-size: 0.84rem; color: var(--muted);
+    margin-top: 0.2rem; font-style: italic;
+  }
+  .callout .idx {
+    font-family: var(--mono); font-size: 0.6rem; color: var(--muted);
+    letter-spacing: 0.18em; margin-bottom: 0.35rem; display: block;
+  }
+
+  /* ---- intro card ---- */
+  #intro {
+    position: fixed; inset: 0; z-index: 110; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; transition: opacity 0.8s ease;
+  }
+  #intro .kanji {
+    font-family: var(--jp); font-weight: 800;
+    font-size: clamp(4rem, 13vw, 11rem); line-height: 0.9;
+    color: var(--ink); letter-spacing: 0.06em;
+  }
+  #intro .latin {
+    font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.5em;
+    text-transform: uppercase; color: var(--accent); margin-top: 1.4rem;
+    padding-left: 0.5em;
+  }
+  #intro .sub {
+    font-family: var(--serif); font-style: italic; font-size: 1.05rem;
+    color: var(--muted); margin-top: 1.1rem; max-width: 32ch;
+  }
+  #intro .hint {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    position: absolute; bottom: 2.4rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  }
+  #intro .hint .stroke {
+    width: 1px; height: 30px; background: var(--muted); position: relative;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  #intro .hint .stroke::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    border-left: 3px solid transparent; border-right: 3px solid transparent;
+    border-top: 5px solid var(--muted);
+  }
+  @keyframes bob { 0%,100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
+
+  /* ---- end card ---- */
+  #end {
+    position: fixed; left: 50%; bottom: 2.6rem; transform: translateX(-50%) translateY(8px);
+    z-index: 110; pointer-events: none; text-align: center;
+    opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #end.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #end .jp { font-family: var(--jp); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+  #end .meta {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.16em;
+    color: var(--muted); margin-top: 0.4rem; text-transform: uppercase;
+  }
+
+  /* ---- mood switcher ---- */
+  #moods {
+    position: fixed; bottom: 1.6rem; right: 1.6rem; z-index: 130;
+    display: flex; gap: 0.5rem; align-items: center;
+    background: var(--chip); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 2rem;
+    padding: 0.4rem 0.5rem;
+  }
+  #moods .label {
+    font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); padding: 0 0.4rem;
+  }
+  #moods button {
+    font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 0.32rem 0.7rem; border-radius: 1.4rem; cursor: pointer;
+    text-transform: uppercase; transition: all 0.25s ease;
+  }
+  #moods button:hover { color: var(--ink); }
+  #moods button.active {
+    color: var(--ink); border-color: var(--line);
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+  }
+
+  #scroll-hint-bar {
+    position: fixed; left: 1.8rem; bottom: 1.9rem; z-index: 120;
+    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.14em;
+    color: var(--muted); text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.6rem;
+    opacity: 1; transition: opacity 0.5s ease;
+  }
+  #scroll-hint-bar.hidden { opacity: 0; }
+  #scroll-hint-bar .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  @media (max-width: 720px) {
+    .callout .jp { font-size: 1.3rem; }
+    #moods .label { display: none; }
+    header { padding: 1rem 1.1rem; }
+    header .title { display: none; }
+  }
+</style>
+</head>
+<body data-theme="washi">
+
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <header>
+    <div class="brand">
+      <span class="mark">東屋</span>
+      <span class="title">Azumaya · Assembly Sequence</span>
+    </div>
+    <div id="phase-counter"><b id="pc-num">00</b> / 08 &nbsp;<span id="pc-name">—</span></div>
+  </header>
+
+  <div id="scroll-driver">
+    <div id="stage">
+      <canvas id="c"></canvas>
+    </div>
+  </div>
+
+  <svg id="leaders"></svg>
+  <div id="callouts"></div>
+
+  <div id="intro">
+    <div class="kanji">東屋</div>
+    <div class="latin">A&nbsp;Z&nbsp;U&nbsp;M&nbsp;A&nbsp;Y&nbsp;A</div>
+    <div class="sub">A timber garden pavilion, raised joint by joint in the old way.</div>
+    <div class="hint"><span>Scroll to raise</span><span class="stroke"></span></div>
+  </div>
+
+  <div id="end">
+    <div class="jp">棟上げ — 上棟</div>
+    <div class="meta">Framing complete · <span id="end-count">—</span> members · 8 phases</div>
+  </div>
+
+  <div id="scroll-hint-bar"><span class="dot"></span><span>Scroll</span></div>
+
+  <div id="moods">
+    <span class="label">Mood</span>
+    <button data-mood="washi" class="active">Washi</button>
+    <button data-mood="dusk">Dusk</button>
+    <button data-mood="sumi">Sumi</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="wood.js"></script>
+  <script src="structure.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>

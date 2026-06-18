@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HARDLEAF — Cover Proposals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --pale:#d9e8f3; --mauve:#6f6385; --steel:#95a9c6; --ink:#2a2542; --teal:#2f6e86;
+    --sans:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{background:#1f1b2b;}
+  body{font-family:var(--sans);color:#e7e3f0;padding:40px clamp(16px,4vw,56px) 80px;-webkit-font-smoothing:antialiased;}
+  .head{max-width:1200px;margin:0 auto 36px;}
+  .head .k{font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#9d93c4;}
+  .head h1{font-weight:800;font-size:clamp(24px,3.4vw,38px);letter-spacing:-0.02em;margin-top:10px;}
+  .head p{color:#b3abcf;font-size:14px;line-height:1.6;margin-top:10px;max-width:64ch;}
+
+  .grid{display:flex;flex-wrap:wrap;gap:44px 38px;justify-content:center;max-width:1320px;margin:0 auto;}
+  .item{width:300px;}
+  .item .label{margin-top:14px;}
+  .item .label .n{font-family:var(--mono);font-size:11px;letter-spacing:0.18em;color:var(--teal);text-transform:uppercase;}
+  .item .label .t{font-weight:600;font-size:14px;margin-top:3px;color:#efeaf7;}
+  .item .label .d{font-size:12px;line-height:1.5;color:#a89fc6;margin-top:4px;}
+
+  /* ---- A5 cover card ---- */
+  .cover{position:relative;width:300px;height:425px;background:var(--pale);overflow:hidden;color:var(--ink);
+    box-shadow:0 18px 40px -16px rgba(0,0,0,0.6);}
+  .cover .art{position:absolute;inset:0;overflow:hidden;background:var(--mauve);}
+  .cover .art img{position:absolute;width:100%;height:100%;object-fit:cover;display:block;}
+  .cover .halftone{position:absolute;inset:0;background-image:radial-gradient(rgba(225,236,247,0.32) 0.7px,transparent 0.8px);background-size:4px 4px;mix-blend-mode:screen;pointer-events:none;}
+
+  .ctext{position:absolute;z-index:3;}
+  .kicker{font-family:var(--mono);font-size:8px;letter-spacing:0.22em;text-transform:uppercase;color:var(--steel);}
+  .wm{font-weight:800;font-size:34px;line-height:0.94;letter-spacing:-0.01em;color:var(--ink);}
+  .wm .light{font-weight:300;}
+  .meta{font-family:var(--mono);font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(42,37,66,0.62);}
+
+  /* V1 — vertical split 50/50 */
+  .v1 .art{left:50%;}
+  .v1 .edge{position:absolute;top:0;bottom:0;left:40%;width:22px;background:linear-gradient(to right,var(--pale),rgba(217,232,243,0));z-index:2;}
+  .v1 .ctext{left:24px;bottom:64px;width:130px;}
+  .v1 .kicker{margin-bottom:12px;}
+  .v1 .meta{margin-top:12px;}
+
+  /* V2 — off-center seam 34/66, wordmark larger crossing seam */
+  .v2 .art{left:34%;}
+  .v2 .edge{position:absolute;top:0;bottom:0;left:26%;width:20px;background:linear-gradient(to right,var(--pale),rgba(217,232,243,0));z-index:2;}
+  .v2 .ctext{left:22px;bottom:54px;}
+  .v2 .wm{font-size:30px;}
+  .v2 .kicker{margin-bottom:10px;}
+  .v2 .meta{margin-top:10px;color:#fff;}
+  .v2 .meta.on-mauve{position:absolute;left:22px;bottom:30px;}
+
+  /* V3 — full-bleed structure + floating translucent text block */
+  .v3 .art{inset:0;}
+  .v3 .block{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:26px 24px 30px;
+    background:linear-gradient(to top,var(--pale) 64%,rgba(217,232,243,0.86) 88%,rgba(217,232,243,0));}
+  .v3 .kicker{margin-bottom:10px;}
+  .v3 .meta{margin-top:10px;}
+
+  /* V4 — diagonal seam */
+  .v4{background:var(--pale);}
+  .v4 .art{clip-path:polygon(34% 0,100% 0,100% 100%,14% 100%);}
+  .v4 .ctext{left:22px;bottom:60px;width:150px;}
+  .v4 .kicker{margin-bottom:12px;}
+  .v4 .meta{margin-top:12px;}
+
+  /* V5 — close-up joint, bottom pale band + teal rule */
+  .v5 .art{left:0;right:0;top:0;bottom:120px;}
+  .v5 .art img{object-position:62% 52%;transform:scale(1.7);transform-origin:62% 52%;}
+  .v5 .band{position:absolute;left:0;right:0;bottom:0;height:120px;background:var(--pale);z-index:2;}
+  .v5 .rule{position:absolute;left:24px;right:24px;bottom:120px;height:3px;background:var(--teal);z-index:3;}
+  .v5 .ctext{left:24px;bottom:28px;}
+  .v5 .kicker{margin-bottom:8px;}
+  .v5 .meta{margin-top:8px;}
+
+  /* V6 — top band, clean (no halftone), pale below */
+  .v6 .art{left:0;right:0;top:0;bottom:46%;}
+  .v6 .art .halftone{display:none;}
+  .v6 .ctext{left:24px;bottom:56px;width:150px;}
+  .v6 .kicker{margin-bottom:12px;}
+  .v6 .meta{margin-top:12px;}
+  .v6 .rule{position:absolute;left:24px;width:34px;height:3px;background:var(--teal);bottom:150px;}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="k">HARDLEAF · Process Book</div>
+    <h1>Cover proposals</h1>
+    <p>Six directions, all A5 and all using your structure geometry recolored to light blue. Same wordmark and location throughout — tell me which composition to take forward (mix-and-match welcome).</p>
+  </div>
+
+  <div class="grid">
+    <!-- V1 -->
+    <div class="item">
+      <div class="cover v1">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="edge"></div>
+        <div class="ctext"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div><div class="meta">Bullingerstrasse 90, 8004 Zürich</div></div>
+      </div>
+      <div class="label"><div class="n">01</div><div class="t">Vertical split</div><div class="d">The current cover — balanced 50/50, calm and editorial.</div></div>
+    </div>
+
+    <!-- V2 -->
+    <div class="item">
+      <div class="cover v2">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="edge"></div>
+        <div class="ctext"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div></div>
+        <div class="meta on-mauve" style="color:#fff">Bullingerstrasse 90, 8004 Zürich</div>
+      </div>
+      <div class="label"><div class="n">02</div><div class="t">Off-center seam</div><div class="d">Seam pushed left (34/66) — more structure, more drama.</div></div>
+    </div>
+
+    <!-- V3 -->
+    <div class="item">
+      <div class="cover v3">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="block"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div><div class="meta">Bullingerstrasse 90, 8004 Zürich</div></div>
+      </div>
+      <div class="label"><div class="n">03</div><div class="t">Full-bleed + floating block</div><div class="d">Structure fills the page; text rises out of a soft pale fade.</div></div>
+    </div>
+
+    <!-- V4 -->
+    <div class="item">
+      <div class="cover v4">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="ctext"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div><div class="meta">Bullingerstrasse 90, 8004 Zürich</div></div>
+      </div>
+      <div class="label"><div class="n">04</div><div class="t">Diagonal seam</div><div class="d">Angled cut echoes the beams — more dynamic than a straight edge.</div></div>
+    </div>
+
+    <!-- V5 -->
+    <div class="item">
+      <div class="cover v5">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="band"></div>
+        <div class="rule"></div>
+        <div class="ctext"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div><div class="meta">Bullingerstrasse 90, 8004 Zürich</div></div>
+      </div>
+      <div class="label"><div class="n">05</div><div class="t">Joint close-up</div><div class="d">Zoomed into one crossing — bold, graphic, with a teal rule.</div></div>
+    </div>
+
+    <!-- V6 -->
+    <div class="item">
+      <div class="cover v6">
+        <div class="art"><img class="lattice" alt=""><div class="halftone"></div></div>
+        <div class="rule"></div>
+        <div class="ctext"><div class="kicker">Quartiergarten Hard · Process Book</div><div class="wm"><b>HARD</b><span class="light">LEAF</span></div><div class="meta">Bullingerstrasse 90, 8004 Zürich</div></div>
+      </div>
+      <div class="label"><div class="n">06</div><div class="t">Top band, crisp</div><div class="d">No halftone — clean digital look, structure as a header band.</div></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const img=new Image(); img.crossOrigin='anonymous';
+      img.onload=function(){
+        const W=img.naturalWidth,H=img.naturalHeight;
+        const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+        const ctx=cv.getContext('2d'); ctx.drawImage(img,0,0);
+        let id; try{id=ctx.getImageData(0,0,W,H);}catch(e){return;}
+        const d=id.data;
+        const pale=[201,224,241],mid=[144,187,220],deep=[47,110,134];
+        const L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+        for(let i=0;i<d.length;i+=4){
+          const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+          let ink=Math.min(1,((255-lum)/255)*3.1);
+          if(ink<0.04){d[i+3]=0;continue;}
+          const c=ink<0.5?L(pale,mid,ink/0.5):L(mid,deep,(ink-0.5)/0.5);
+          d[i]=c[0]|0;d[i+1]=c[1]|0;d[i+2]=c[2]|0;
+          d[i+3]=(255*Math.min(1,0.5+ink*0.7))|0;
+        }
+        ctx.putImageData(id,0,0);
+        const url=cv.toDataURL('image/png');
+        document.querySelectorAll('img.lattice').forEach(el=>{el.src=url;});
+      };
+      img.src='assets/cover-source.png';
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HARDLEAF — Process Book (A5)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #685d79;        /* powder mauve ground */
+    --ink: #eef3f8;       /* icy off-white */
+    --muted: #c3bcd2;
+    --pale: #aecbe1;      /* pale blue */
+    --teal: #2f6e86;      /* key-beam teal */
+    --line: rgba(238,243,248,0.22);
+    --placeholder: #786c8c;
+    --sans: 'Archivo', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ---- screen presentation: dark gallery, stacked A5 pages ---- */
+  html { background: #2c2738; }
+  body { font-family: var(--sans); display: flex; flex-direction: column; align-items: center; gap: 10mm; padding: 14mm 0; -webkit-font-smoothing: antialiased; }
+
+  .page {
+    /* inside pages: white theme with blue/teal accents */
+    --bg: #ffffff;
+    --ink: #2a2542;
+    --muted: #8a83a0;
+    --pale: #356f8c;
+    --teal: #2f6e86;
+    --line: rgba(42,37,66,0.14);
+    --placeholder: #eceaf1;
+    --ph-label: rgba(42,37,66,0.42);
+    position: relative;
+    width: 148mm; height: 210mm;
+    background: var(--bg); color: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 8mm 24mm -8mm rgba(0,0,0,0.6);
+    padding: 16mm 14mm 14mm;
+    display: flex; flex-direction: column;
+  }
+
+  /* running header / footer */
+  .rhead { position: absolute; top: 7mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-size: 7.5pt; letter-spacing: 0.04em; color: var(--ink); }
+  .rhead .wm b { font-weight: 800; } .rhead .wm { font-weight: 300; }
+  .rhead .loc { font-family: var(--mono); font-size: 6pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .rfoot { position: absolute; bottom: 8mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 6pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+  /* type system */
+  .kicker { font-family: var(--mono); font-size: 7.5pt; letter-spacing: 0.28em; text-transform: uppercase; color: var(--pale); }
+  .display { font-weight: 800; font-size: 46pt; line-height: 0.96; letter-spacing: -0.02em; }
+  .display .light { font-weight: 300; }
+  h2.heading { font-weight: 800; font-size: 23pt; line-height: 1.02; letter-spacing: -0.015em; }
+  .subhead { font-family: var(--mono); font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .secnum { font-family: var(--mono); font-size: 13pt; letter-spacing: 0.18em; color: var(--pale); }
+  p.body { font-size: 10pt; line-height: 1.62; color: var(--ink); margin-top: 3mm; max-width: 62ch; text-wrap: pretty; }
+  .caption { font-family: var(--mono); font-size: 7pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 2.5mm; display: flex; gap: 2mm; align-items: baseline; }
+  .caption::before { content: ""; width: 4mm; height: 1px; background: var(--pale); display: inline-block; transform: translateY(-2px); flex: none; }
+
+  /* image placeholder */
+  .ph { background: var(--placeholder); border: 0.4mm solid var(--line); position: relative; flex: none; }
+  .ph::after { content: attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 6.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ph-label); padding: 4mm; text-align: center; }
+
+  /* cover — split: pale-blue text field + mauve image panel (riso style) */
+  .cover {
+    --bg: #d9e8f3;
+    --mauve: #6f6385;
+    --steel: #95a9c6;
+    color: #2a2542; background: var(--bg);
+    padding: 0; overflow: hidden; display: block;
+  }
+  .cover .art { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; background: var(--mauve); overflow: hidden; }
+  #cover-lattice { position: absolute; top: -6%; left: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 50% 46%; display: block; }
+  /* fine riso halftone over the whole mauve panel */
+  .cover .halftone { position: absolute; inset: 0; background-image: radial-gradient(rgba(225,236,247,0.30) 0.35mm, transparent 0.4mm); background-size: 1.25mm 1.25mm; mix-blend-mode: screen; pointer-events: none; }
+  .cover .art-edge { position: absolute; top: 0; bottom: 0; left: 0; width: 10mm; background: linear-gradient(to right, var(--bg), rgba(217,232,243,0)); pointer-events: none; z-index: 2; }
+  .cover .logo { position: absolute; top: 11mm; left: 14mm; z-index: 4; font-family: var(--mono); font-size: 6.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,37,66,0.45); border: 0.35mm dashed rgba(42,37,66,0.3); padding: 3mm 4mm; }
+  .cover .cover-text { position: absolute; left: 14mm; width: 60mm; bottom: 28mm; z-index: 3; }
+  .cover .cover-text .kicker { color: var(--steel); margin-bottom: 4mm; }
+  .cover .cover-text .display { font-size: 30pt; line-height: 0.96; letter-spacing: -0.01em; color: #2a2542; }
+  .cover .cover-text .display .light { font-weight: 300; }
+  .cover .cover-text .meta { margin-top: 4mm; font-family: var(--mono); font-size: 7.5pt; letter-spacing: 0.12em; color: rgba(42,37,66,0.6); }
+
+  /* contents */
+  .toc { margin-top: 10mm; display: flex; flex-direction: column; }
+  .toc .row { display: flex; gap: 5mm; align-items: baseline; padding: 3.4mm 0; border-bottom: 1px solid var(--line); }
+  .toc .row .n { font-family: var(--mono); font-size: 9pt; color: var(--pale); width: 8mm; flex: none; }
+  .toc .row .t { font-size: 11pt; font-weight: 500; line-height: 1.25; }
+
+  /* section opener */
+  .opener { justify-content: center; }
+  .opener .secnum { margin-bottom: 4mm; }
+  .opener h2.heading { font-size: 30pt; }
+  .opener .blurb { font-size: 10.5pt; line-height: 1.6; color: var(--ink); margin-top: 5mm; max-width: 46ch; }
+  .opener .tick { width: 14mm; height: 1.2mm; background: var(--teal); margin-top: 8mm; }
+
+  /* content layouts */
+  .pagehead { margin-bottom: 5mm; }
+  .pagehead .subhead { margin-bottom: 2mm; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin-top: 4mm; }
+  .grow { flex: 1 1 auto; }
+
+  /* full bleed image page */
+  .fullimg { padding: 0; }
+  .fullimg .ph { position: absolute; inset: 0; border: none; }
+  .fullimg .cap-over { position: absolute; left: 14mm; bottom: 12mm; z-index: 2; }
+  .fullimg .cap-over .caption { color: var(--ink); }
+
+  @media print {
+    html, body { background: #fff; }
+    body { gap: 0; padding: 0; }
+    .page { box-shadow: none; break-after: page; page-break-after: always; }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+  }
+  @page { size: 148mm 210mm; margin: 0; }
+</style>
+</head>
+<body>
+
+  <!-- 1 · COVER -->
+  <section class="page cover">
+    <div class="art">
+      <canvas id="cover-lattice"></canvas>
+      <div class="halftone"></div>
+    </div>
+    <div class="art-edge"></div>
+    <div class="cover-text">
+      <div class="kicker">Quartiergarten Hard · Process Book</div>
+      <div class="display"><b>HARD</b><span class="light">LEAF</span></div>
+      <div class="meta">Bullingerstrasse 90, 8004 Zürich</div>
+    </div>
+  </section>
+
+  <!-- 2 · CONTENTS -->
+  <section class="page">
+    <div class="rhead"><span class="wm"><b>HARD</b>LEAF</span><span class="loc">Quartiergarten Hard</span></div>
+    <div class="kicker">Contents</div>
+    <h2 class="heading" style="margin-top:3mm">The build, documented</h2>
+    <div class="toc">
+      <div class="row"><span class="n">01</span><span class="t">Task / Brief</span></div>
+      <div class="row"><span class="n">02</span><span class="t">Site &amp; Context</span></div>
+      <div class="row"><span class="n">03</span><span class="t">Design Idea</span></div>
+      <div class="row"><span class="n">04</span><span class="t">Adjustments &amp; Iterations</span></div>
+      <div class="row"><span class="n">05</span><span class="t">Bottlenecks</span></div>
+      <div class="row"><span class="n">06</span><span class="t">Organisation</span></div>
+      <div class="row"><span class="n">07</span><span class="t">Construction Details</span></div>
+      <div class="row"><span class="n">08</span><span class="t">Construction Process</span></div>
+      <div class="row"><span class="n">09</span><span class="t">Final Result</span></div>
+      <div class="row"><span class="n">10</span><span class="t">Drawings &amp; Diagrams</span></div>
+    </div>
+    <div class="rfoot"><span>HARDLEAF · Process Book</span><span>02</span></div>
+  </section>
+
+  <!-- section template pages injected by script -->
+  <div id="sections"></div>
+
+  <!-- closing -->
+  <section class="page" style="justify-content:center;align-items:flex-start">
+    <div class="display"><b>Built.</b></div>
+    <div class="meta" style="margin-top:5mm;font-family:var(--mono);font-size:7.5pt;letter-spacing:0.12em;color:var(--muted)">HARDLEAF · Quartiergarten Hard · 2026</div>
+  </section>
+
+  <script>
+    const SECTIONS = [
+      ['01','Task / Brief','The starting point — what was asked, and the conditions set for the project.'],
+      ['02','Site & Context','Bullingerstrasse 90, 8004 Zürich — the garden, its surroundings and constraints.'],
+      ['03','Design Idea','The concept behind the modular timber structure and how it answers the brief.'],
+      ['04','Adjustments & Iterations','How the design evolved — the changes made and the reasoning behind them.'],
+      ['05','Bottlenecks','The problems encountered and how each was resolved.'],
+      ['06','Organisation','Team, roles and the timeline that carried the project from idea to build.'],
+      ['07','Construction Details','The joints, members and connections that make the structure work.'],
+      ['08','Construction Process','The build, step by step — module assembly through to full erection.'],
+      ['09','Final Result','The completed pavilion in its garden setting.'],
+      ['10','Drawings & Diagrams','Plans, sections and the assembly diagrams.'],
+    ];
+    const wrap = document.getElementById('sections');
+    let pageNum = 2;
+    const rhead = '<div class="rhead"><span class="wm"><b>HARD</b>LEAF</span><span class="loc">Quartiergarten Hard</span></div>';
+    const rfoot = (n) => `<div class="rfoot"><span>HARDLEAF · Process Book</span><span>${String(n).padStart(2,'0')}</span></div>`;
+    SECTIONS.forEach(([num,title,blurb]) => {
+      // opener
+      pageNum++;
+      wrap.insertAdjacentHTML('beforeend', `
+      <section class="page opener">
+        <div class="secnum">${num}</div>
+        <h2 class="heading">${title}</h2>
+        <div class="blurb">${blurb}</div>
+        <div class="tick"></div>
+        ${rfoot(pageNum)}
+      </section>`);
+      // text + image
+      pageNum++;
+      wrap.insertAdjacentHTML('beforeend', `
+      <section class="page">
+        ${rhead}
+        <div class="pagehead">
+          <div class="subhead">${num} · ${title}</div>
+          <h2 class="heading">${title}</h2>
+        </div>
+        <p class="body">Replace this with your text for “${title}.” The body style is Archivo at reading size in icy off-white on the dusty-mauve ground — use it for descriptive paragraphs throughout the booklet.</p>
+        <p class="body">A second paragraph sits here. Spacing and leading are consistent across the whole document, so the rhythm holds from page to page.</p>
+        <div class="ph grow" style="margin-top:5mm;min-height:60mm" data-label="Image placeholder · ${title}"></div>
+        <div class="caption">${num} · ${title.toUpperCase()}</div>
+        ${rfoot(pageNum)}
+      </section>`);
+    });
+
+    // a couple of layout examples after the sections
+    pageNum++;
+    wrap.insertAdjacentHTML('beforeend', `
+      <section class="page fullimg">
+        <div class="ph" data-label="Full-bleed image"></div>
+        <div class="cap-over"><div class="caption">Full-bleed image · caption</div></div>
+      </section>`);
+    pageNum++;
+    wrap.insertAdjacentHTML('beforeend', `
+      <section class="page">
+        ${rhead}
+        <div class="pagehead"><div class="subhead">Layout · Details</div><h2 class="heading">Two-column details</h2></div>
+        <div class="ph" style="height:52mm;margin-top:2mm" data-label="Detail image / drawing"></div>
+        <div class="twocol">
+          <p class="body" style="margin-top:0">Left column. Two balanced columns suit construction details and process notes — dimensions, materials, and short annotations read well at this width.</p>
+          <p class="body" style="margin-top:0">Right column. Continue your notes here. Duplicate this page for as many detail spreads as you need.</p>
+        </div>
+        ${rfoot(pageNum)}
+      </section>`);
+  </script>
+  <script>
+    // ---- recolor the structure lattice into the light-blue palette, drop white bg ----
+    (function () {
+      const canvas = document.getElementById('cover-lattice');
+      if (!canvas) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        let id;
+        try { id = ctx.getImageData(0, 0, W, H); } catch (e) { return; }
+        const d = id.data;
+        const pale = [201, 224, 241], mid = [144, 187, 220], deep = [47, 110, 134];
+        const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let ink = Math.min(1, ((255 - lum) / 255) * 3.1);
+          if (ink < 0.04) { d[i + 3] = 0; continue; }
+          const c = ink < 0.5 ? L(pale, mid, ink / 0.5) : L(mid, deep, (ink - 0.5) / 0.5);
+          d[i] = c[0] | 0; d[i + 1] = c[1] | 0; d[i + 2] = c[2] | 0;
+          d[i + 3] = (255 * Math.min(1, 0.5 + ink * 0.7)) | 0;
+        }
+        ctx.putImageData(id, 0, 0);
+      };
+      img.src = 'assets/cover-source.png';
+    })();
+  </script>
+</body>
+</html>

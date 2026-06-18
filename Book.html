@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Book — HARDLEAF · Quartiergarten Hard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --ink: #2a2542; --muted: #8a83a0; --line: rgba(42, 37, 66, 0.16);
+    --chip: rgba(42, 37, 66, 0.04); --chip-solid: rgba(255, 255, 255, 0.74);
+    --accent: #6f5694; --page: #ffffff; --page-shadow: rgba(42, 37, 66, 0.16);
+    --sans: 'Archivo', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --transition: 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  body[data-theme="powder"] { --bg: #685d79; --ink: #eef3f8; --muted: #c3bcd2; --line: rgba(238,243,248,0.22); --chip: rgba(238,243,248,0.08); --chip-solid: rgba(108,96,130,0.55); --accent: #bcdcef; --page: #f4f1ea; --page-shadow: rgba(0,0,0,0.34); }
+  body[data-theme="invert"] { --bg: #bcd6e6; --ink: #2c2747; --muted: #6a6386; --line: rgba(44,39,71,0.18); --chip: rgba(44,39,71,0.05); --chip-solid: rgba(244,248,251,0.62); --accent: #6f5c92; --page: #ffffff; --page-shadow: rgba(28,30,50,0.2); }
+  body[data-theme="iris"] { --bg: #443a66; --ink: #ece8f6; --muted: #b3a9cf; --line: rgba(236,232,246,0.20); --chip: rgba(236,232,246,0.07); --chip-solid: rgba(40,33,70,0.6); --accent: #bfe0f0; --page: #f5f3ec; --page-shadow: rgba(0,0,0,0.4); }
+
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); transition: background var(--transition), color var(--transition); -webkit-font-smoothing: antialiased; }
+
+  #progress-track { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 300; background: var(--line); }
+  #progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s linear, background var(--transition); }
+
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.95rem clamp(1.1rem, 3.6vw, 2.6rem);
+    background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .brand { display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; }
+  header .mark { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; white-space: nowrap; }
+  .wm { font-family: var(--sans); font-weight: 300; }
+  .wm b { font-weight: 800; }
+  header .nav { display: flex; align-items: center; gap: 1.1rem; }
+  .navlink { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.25s ease; white-space: nowrap; }
+  .navlink:hover { color: var(--ink); }
+  .navlink.active { color: var(--ink); }
+
+  /* reader */
+  #reader { padding: 6rem clamp(1rem, 4vw, 3rem) 5rem; display: flex; flex-direction: column; align-items: center; gap: clamp(1rem, 2.4vw, 2rem); min-height: 100vh; }
+  canvas.page { display: block; max-width: 100%; background: var(--page); box-shadow: 0 18px 50px -18px var(--page-shadow), 0 2px 8px -4px var(--page-shadow); border-radius: 2px; }
+
+  /* empty state */
+  #empty { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 70vh; gap: 1rem; }
+  #empty.show { display: flex; }
+  #empty .glyph { width: 64px; height: 80px; border: 1.5px dashed var(--line); border-radius: 4px; position: relative; }
+  #empty .glyph::after { content: ""; position: absolute; left: 12px; right: 12px; top: 16px; height: 1.5px; background: var(--line); box-shadow: 0 10px 0 var(--line), 0 20px 0 var(--line), 0 30px 0 var(--line); }
+  #empty h2 { font-weight: 800; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.01em; }
+  #empty p { font-family: var(--mono); font-size: 0.74rem; line-height: 1.7; color: var(--muted); max-width: 42ch; }
+  #empty code { background: var(--chip); border: 1px solid var(--line); border-radius: 4px; padding: 0.12rem 0.4rem; color: var(--ink); }
+
+  /* mood switcher */
+  #moods { position: fixed; bottom: 1.6rem; right: 1.6rem; z-index: 130; display: flex; gap: 0.5rem; align-items: center; background: var(--chip-solid); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 2rem; padding: 0.4rem 0.5rem; }
+  #moods .label { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding: 0 0.4rem; }
+  #moods button { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; border: 1px solid transparent; background: transparent; color: var(--muted); padding: 0.32rem 0.7rem; border-radius: 1.4rem; cursor: pointer; text-transform: uppercase; transition: all 0.25s ease; }
+  #moods button:hover { color: var(--ink); }
+  #moods button.active { color: var(--ink); border-color: var(--line); background: color-mix(in oklab, var(--accent) 18%, transparent); }
+
+  /* page indicator */
+  #pageind { position: fixed; left: 1.6rem; bottom: 1.7rem; z-index: 120; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; opacity: 0; transition: opacity 0.3s ease; }
+  #pageind.show { opacity: 1; }
+
+  /* loader */
+  #loading { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: var(--bg); transition: opacity 0.6s ease; }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading .hex { width: 68px; height: 68px; display: block; transform-origin: 50% 50%; overflow: visible; }
+  #loading .hex path { stroke: var(--ink); }
+  @keyframes hexspin { to { transform: rotate(360deg); } }
+  #loading .hex.spin { animation: hexspin 1.25s linear infinite; }
+
+  @media (max-width: 720px) { header { padding: 0.85rem 1.1rem; } header .mark { font-size: 0.82rem; } .mark-sub { display: none; } .nav-extra { display: none; } header .title { display: none; } #moods .label { display: none; } header .nav { gap: 0.85rem; } .navlink { font-size: 0.58rem; letter-spacing: 0.1em; padding: 0.5rem 0; } }
+</style>
+</head>
+<body data-theme="paper">
+<script>try{var __m=localStorage.getItem('hardleaf-mood');if(__m)document.body.setAttribute('data-theme',__m);}catch(e){}</script>
+
+  <div id="progress-track"><div id="progress-fill"></div></div>
+
+  <header>
+    <div class="brand">
+      <span class="mark"><span class="wm"><b>HARD</b>LEAF</span><span class="mark-sub"> | Quartiergarten Hard</span></span>
+    </div>
+    <nav class="nav">
+      <a class="navlink" href="Module Assembly.html">Assembly<span class="nav-extra"> Sequence</span></a>
+      <a class="navlink" href="Photographs.html">Photographs</a>
+      <a class="navlink active" href="Book.html">Book</a>
+    </nav>
+  </header>
+
+  <main id="reader">
+    <div id="pages"></div>
+    <div id="empty">
+      <div class="glyph"></div>
+      <h2>The book goes here</h2>
+      <p>Add your PDF as <code>assets/book.pdf</code> and it will render here as a continuous, scrollable book — or upload it and I'll wire it in.</p>
+    </div>
+  </main>
+
+  <div id="pageind"><span id="pi-cur">1</span> / <span id="pi-tot">—</span></div>
+
+  <div id="moods">
+    <span class="label">Mood</span>
+    <button data-mood="paper" class="active">Paper</button>
+    <button data-mood="powder">Powder</button>
+    <button data-mood="invert">Invert</button>
+    <button data-mood="iris">Iris</button>
+  </div>
+
+  <div id="loading">
+    <svg class="hex" viewBox="0 0 100 100" fill="none">
+      <path d="M50,24 L72.5,37 L72.5,63 L50,76 L27.5,63 L27.5,37 Z M50,24 L62.1,17 M27.5,37 L27.5,23 M27.5,63 L15.4,56 M50,76 L37.9,83 M72.5,63 L72.5,77 M72.5,37 L84.6,44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    (function () {
+      // ---------- mood ----------
+      const KEY = 'hardleaf-mood';
+      function applyTheme(name) {
+        document.body.setAttribute('data-theme', name);
+        document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('active', b.dataset.mood === name));
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+        document.querySelectorAll('#loading .hex path').forEach(() => {});
+      }
+      document.querySelectorAll('#moods button').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.mood)));
+      window.addEventListener('keydown', (e) => { const m = { '1': 'paper', '2': 'powder', '3': 'invert', '4': 'iris' }; if (m[e.key]) applyTheme(m[e.key]); });
+      let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+      if (saved) applyTheme(saved);
+
+      // ---------- loader ----------
+      const loading = document.getElementById('loading');
+      const hex = loading.querySelector('.hex');
+      if (hex) hex.classList.add('spin');
+      let loaderDone = false;
+      function hideLoader() {
+        if (loaderDone) return; loaderDone = true;
+        let ang = 0;
+        try { const mm = new DOMMatrixReadOnly(getComputedStyle(hex).transform); ang = Math.atan2(mm.b, mm.a) * 180 / Math.PI; } catch (e) {}
+        hex.classList.remove('spin'); hex.style.transform = 'rotate(' + ang + 'deg)';
+        let vel = 0.257, last = performance.now();
+        (function fr(now) { const dt = Math.min(now - last, 32); last = now; ang += vel * dt; vel *= Math.pow(0.935, dt / 16.67);
+          if (vel < 0.012) { hex.style.transform = 'rotate(' + (Math.round(ang / 60) * 60) + 'deg)'; return; }
+          hex.style.transform = 'rotate(' + ang + 'deg)'; requestAnimationFrame(fr); })(performance.now());
+        setTimeout(function () { loading.classList.add('hidden'); }, 700);
+      }
+
+      // ---------- progress + page indicator ----------
+      const fill = document.getElementById('progress-fill');
+      const pageind = document.getElementById('pageind');
+      const piCur = document.getElementById('pi-cur');
+      let pageTops = [];
+      function onScroll() {
+        const sc = document.documentElement.scrollHeight - window.innerHeight;
+        const p = sc > 0 ? Math.min(1, Math.max(0, window.scrollY / sc)) : 0;
+        fill.style.width = (p * 100).toFixed(2) + '%';
+        if (pageTops.length) {
+          const y = window.scrollY + window.innerHeight * 0.35;
+          let cur = 1;
+          for (let i = 0; i < pageTops.length; i++) { if (y >= pageTops[i]) cur = i + 1; }
+          piCur.textContent = cur;
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // ---------- render PDF ----------
+      const empty = document.getElementById('empty');
+      const pagesWrap = document.getElementById('pages');
+      function showEmpty() { hideLoader(); empty.classList.add('show'); }
+
+      if (!window.pdfjsLib) { showEmpty(); return; }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      pdfjsLib.getDocument('assets/book.pdf').promise.then(async (pdf) => {
+        document.getElementById('pi-tot').textContent = pdf.numPages;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.min(920, window.innerWidth - 48);
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const page = await pdf.getPage(n);
+          const base = page.getViewport({ scale: 1 });
+          const scale = targetW / base.width;
+          const vp = page.getViewport({ scale: scale * dpr });
+          const canvas = document.createElement('canvas');
+          canvas.className = 'page';
+          canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+          canvas.style.width = (vp.width / dpr) + 'px'; canvas.style.height = (vp.height / dpr) + 'px';
+          pagesWrap.appendChild(canvas);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+          if (n === 1) hideLoader();
+        }
+        pageTops = [...pagesWrap.querySelectorAll('canvas.page')].map(c => c.getBoundingClientRect().top + window.scrollY);
+        pageind.classList.add('show');
+        onScroll();
+      }).catch(() => { showEmpty(); });
+
+      // safety: never hang on the loader
+      setTimeout(function () { if (!loaderDone) showEmpty(); }, 6000);
+    })();
+  </script>
+  <script src="cursor.js"></script>
+</body>
+</html>

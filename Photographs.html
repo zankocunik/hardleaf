@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Photographs — HARDLEAF · Quartiergarten Hard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --ink: #2a2542;
+    --muted: #8a83a0;
+    --line: rgba(42, 37, 66, 0.16);
+    --chip: rgba(42, 37, 66, 0.04);
+    --chip-solid: rgba(255, 255, 255, 0.74);
+    --accent: #6f5694;
+    --on-accent: #ffffff;
+    --tag-mod: #5e87b3;
+    --tag-kb: #6f5694;
+    --sans: 'Archivo', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --transition: 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  body[data-theme="powder"] {
+    --bg: #685d79; --ink: #eef3f8; --muted: #c3bcd2; --line: rgba(238, 243, 248, 0.22);
+    --chip: rgba(238, 243, 248, 0.08); --chip-solid: rgba(108, 96, 130, 0.55);
+    --accent: #bcdcef; --on-accent: #2e2838; --tag-mod: #9bbdd7; --tag-kb: #dcecf7;
+  }
+  body[data-theme="invert"] {
+    --bg: #bcd6e6; --ink: #2c2747; --muted: #6a6386; --line: rgba(44, 39, 71, 0.18);
+    --chip: rgba(44, 39, 71, 0.05); --chip-solid: rgba(244, 248, 251, 0.62);
+    --accent: #6f5c92; --on-accent: #f3f0fa; --tag-mod: #8a78b0; --tag-kb: #5a4a82;
+  }
+  body[data-theme="iris"] {
+    --bg: #443a66; --ink: #ece8f6; --muted: #b3a9cf; --line: rgba(236, 232, 246, 0.20);
+    --chip: rgba(236, 232, 246, 0.07); --chip-solid: rgba(40, 33, 70, 0.6);
+    --accent: #bfe0f0; --on-accent: #243042; --tag-mod: #9ec9e0; --tag-kb: #e4f3fb;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans);
+    transition: background var(--transition), color var(--transition);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 120;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.95rem clamp(1.1rem, 3.6vw, 2.6rem);
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .brand { display: flex; align-items: baseline; gap: 0.7rem; min-width: 0; }
+  header .mark { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.02em; white-space: nowrap; }
+  .wm { font-family: var(--sans); font-weight: 300; }
+  .wm b { font-weight: 800; }
+
+  /* ---------- loading overlay (hexagonal node) ---------- */
+  #loading { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: var(--bg); transition: opacity 0.6s ease; }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  #loading .hex { width: 68px; height: 68px; display: block; transform-origin: 50% 50%; overflow: visible; }
+  #loading .hex path { stroke: var(--ink); }
+  @keyframes hexspin { to { transform: rotate(360deg); } }
+  #loading .hex.spin { animation: hexspin 1.25s linear infinite; }
+  header .title { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  header .nav { display: flex; align-items: center; gap: 1.1rem; }
+  .navlink {
+    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.5rem 0.2rem; transition: color 0.25s ease; white-space: nowrap;
+  }
+  .navlink:hover { color: var(--ink); }
+  .navlink.active { color: var(--ink); }
+  .navlink .arr { color: var(--accent); }
+
+  /* ---------- layout shell ---------- */
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 0 clamp(1.1rem, 3.6vw, 2.6rem); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: clamp(3.2rem, 9vw, 7.5rem) 0 clamp(2.6rem, 6vw, 4.6rem); }
+  .hero .kicker { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; }
+  .hero h1 { font-weight: 800; font-size: clamp(2.6rem, 7.4vw, 6rem); line-height: 0.98; letter-spacing: -0.025em; max-width: 16ch; }
+  .hero .lede { font-family: var(--mono); font-size: clamp(0.82rem, 1.3vw, 0.96rem); color: var(--muted); margin-top: 1.6rem; max-width: 52ch; line-height: 1.7; letter-spacing: 0.01em; }
+
+  /* table of contents */
+  .toc { display: flex; flex-wrap: wrap; gap: 0.5rem 0.5rem; margin-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); padding-top: 1.6rem; }
+  .toc a {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; display: inline-flex; align-items: baseline; gap: 0.5rem;
+    padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 2rem; transition: all 0.25s ease;
+  }
+  .toc a:hover { color: var(--ink); border-color: var(--ink); }
+  .toc a b { color: var(--accent); font-weight: 600; }
+
+  /* ---------- chapters ---------- */
+  .chapter { padding: clamp(2.6rem, 6vw, 5rem) 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .chapter-head { display: flex; align-items: flex-start; gap: clamp(1rem, 3.5vw, 3rem); margin-bottom: clamp(1.6rem, 3.5vw, 2.8rem); }
+  .chapter-head .ix { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--accent); letter-spacing: 0.16em; padding-top: 0.55rem; white-space: nowrap; }
+  .chapter-head h2 { font-weight: 800; font-size: clamp(1.7rem, 4.2vw, 3.1rem); line-height: 1; letter-spacing: -0.02em; }
+  .chapter-head .sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.05em; color: var(--muted); margin-top: 0.7rem; line-height: 1.6; max-width: 46ch; }
+
+  /* ---------- photo rows ---------- */
+  .row { display: flex; gap: clamp(0.6rem, 1.2vw, 1.1rem); margin-bottom: clamp(0.6rem, 1.2vw, 1.1rem); }
+  .row:last-child { margin-bottom: 0; }
+  .fig { display: flex; flex-direction: column; gap: 0.62rem; flex: 1 1 0; min-width: 0; }
+  .frame { width: 100%; overflow: hidden; background: var(--chip); border: 1px solid var(--line); }
+  .frame image-slot { display: block; width: 100%; height: 100%; }
+  .row.hero-row .frame { height: clamp(340px, 44vw, 620px); }
+  .row.two .frame { height: clamp(240px, 30vw, 432px); }
+  .row.three .frame { height: clamp(190px, 23vw, 330px); }
+  figcaption {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); display: flex; align-items: baseline; gap: 0.55rem;
+  }
+  figcaption::before { content: ""; display: inline-block; width: 14px; height: 1px; background: var(--accent); transform: translateY(-3px); flex: none; }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: clamp(3rem, 7vw, 6rem) 0 clamp(4rem, 9vw, 7rem); }
+  footer .big { font-weight: 800; font-size: clamp(1.8rem, 5vw, 3.4rem); letter-spacing: -0.02em; }
+  footer .meta { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); margin-top: 1.1rem; line-height: 1.8; }
+  footer .back { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 2rem; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 0.3rem; }
+  footer .back .arr { color: var(--accent); }
+  footer .back:hover { color: var(--accent); }
+
+  /* ---------- mood switcher ---------- */
+  #moods { position: fixed; bottom: 1.6rem; right: 1.6rem; z-index: 130; display: flex; gap: 0.5rem; align-items: center; background: var(--chip-solid); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 2rem; padding: 0.4rem 0.5rem; }
+  #moods .label { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); padding: 0 0.4rem; }
+  #moods button { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; border: 1px solid transparent; background: transparent; color: var(--muted); padding: 0.32rem 0.7rem; border-radius: 1.4rem; cursor: pointer; text-transform: uppercase; transition: all 0.25s ease; }
+  #moods button:hover { color: var(--ink); }
+  #moods button.active { color: var(--ink); border-color: var(--line); background: color-mix(in oklab, var(--accent) 18%, transparent); }
+
+  @media (max-width: 720px) {
+    header { padding: 0.85rem 1.1rem; }
+    header .mark { font-size: 0.82rem; }
+    .mark-sub { display: none; }
+    .nav-extra { display: none; }
+    header .title { display: none; }
+    header .nav { gap: 0.85rem; }
+    .navlink { font-size: 0.58rem; letter-spacing: 0.1em; padding: 0.5rem 0; }
+    .row { flex-direction: column; }
+    .fig { flex: 1 1 auto !important; }
+    .row.hero-row .frame, .row.two .frame, .row.three .frame { height: clamp(220px, 62vw, 360px); }
+    #moods .label { display: none; }
+    .chapter-head { flex-direction: column; gap: 0.6rem; }
+    .chapter-head .ix { padding-top: 0; }
+  }
+</style>
+</head>
+<body data-theme="paper">
+<script>try{var __m=localStorage.getItem('hardleaf-mood');if(__m)document.body.setAttribute('data-theme',__m);}catch(e){}</script>
+
+  <div id="loading">
+    <svg class="hex" viewBox="0 0 100 100" fill="none">
+      <path d="M50,24 L72.5,37 L72.5,63 L50,76 L27.5,63 L27.5,37 Z M50,24 L62.1,17 M27.5,37 L27.5,23 M27.5,63 L15.4,56 M50,76 L37.9,83 M72.5,63 L72.5,77 M72.5,37 L84.6,44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span class="mark"><span class="wm"><b>HARD</b>LEAF</span><span class="mark-sub"> | Quartiergarten Hard</span></span>
+      <span class="title">| Photographs</span>
+    </div>
+    <nav class="nav">
+      <a class="navlink" href="Module Assembly.html">Assembly<span class="nav-extra"> Sequence</span></a>
+      <a class="navlink active" href="Photographs.html">Photographs</a>
+      <a class="navlink" href="Book.html">Book</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <section class="hero">
+      <div class="kicker">Quartiergarten Hard · The Build</div>
+      <h1>From billet to pavilion.</h1>
+      <p class="lede">A photographic record of the timber structure as it was made — machined member by member, assembled into a single module, transported to site, and raised into the finished pavilion.</p>
+    </section>
+
+    <!-- 01 — CNC MACHINING -->
+    <section class="chapter" id="ch01">
+      <div class="chapter-head">
+        <div class="ix">01 / 05</div>
+        <div class="meta">
+          <h2>CNC Machining</h2>
+          <p class="sub">Every beam cut and labelled from solid timber — joints, mortises and tenons milled to tolerance.</p>
+        </div>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1.5">
+          <div class="frame"><image-slot id="ph-cnc-1" placeholder="Drop image"></image-slot></div>
+          <figcaption>5-axis CNC cut</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-cnc-2" placeholder="Drop image"></image-slot></div>
+          <figcaption>Mortise &amp; tenon</figcaption>
+        </figure>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-cnc-3" placeholder="Drop image"></image-slot></div>
+          <figcaption>Numbered members</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1.5">
+          <div class="frame"><image-slot id="ph-cnc-4" placeholder="Drop image"></image-slot></div>
+          <figcaption>Machined billet</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 02 — MODULE ASSEMBLY -->
+    <section class="chapter" id="ch02">
+      <div class="chapter-head">
+        <div class="ix">02 / 05</div>
+        <div class="meta">
+          <h2>Module Assembly</h2>
+          <p class="sub">The 24 beams brought together in the workshop into one complete volumetric module.</p>
+        </div>
+      </div>
+      <div class="row hero-row">
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-mod-1" placeholder="Drop image"></image-slot></div>
+          <figcaption>Module complete</figcaption>
+        </figure>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-mod-2" placeholder="Drop image"></image-slot></div>
+          <figcaption>Jig layout</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1.4">
+          <div class="frame"><image-slot id="ph-mod-3" placeholder="Drop image"></image-slot></div>
+          <figcaption>First beams</figcaption>
+        </figure>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1.4">
+          <div class="frame"><image-slot id="ph-mod-4" placeholder="Drop image"></image-slot></div>
+          <figcaption>Frame closed</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-mod-5" placeholder="Drop image"></image-slot></div>
+          <figcaption>Joint detail</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 03 — TRANSPORTATION -->
+    <section class="chapter" id="ch03">
+      <div class="chapter-head">
+        <div class="ix">03 / 05</div>
+        <div class="meta">
+          <h2>Transportation</h2>
+          <p class="sub">The finished module loaded, hauled to Bullingerstrasse and craned into position.</p>
+        </div>
+      </div>
+      <div class="row three">
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-trn-1" placeholder="Drop image"></image-slot></div>
+          <figcaption>Loaded for transport</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-trn-2" placeholder="Drop image"></image-slot></div>
+          <figcaption>On the road</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-trn-3" placeholder="Drop image"></image-slot></div>
+          <figcaption>Crane lift</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 04 — STRUCTURE ASSEMBLY -->
+    <section class="chapter" id="ch04">
+      <div class="chapter-head">
+        <div class="ix">04 / 05</div>
+        <div class="meta">
+          <h2>Structure Assembly</h2>
+          <p class="sub">Module by module and key-beam by key-beam, the full structure rises on site.</p>
+        </div>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-str-1" placeholder="Drop image"></image-slot></div>
+          <figcaption>Module set</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1.3">
+          <div class="frame"><image-slot id="ph-str-2" placeholder="Drop image"></image-slot></div>
+          <figcaption>Key beams placed</figcaption>
+        </figure>
+      </div>
+      <div class="row hero-row">
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-str-3" placeholder="Drop image"></image-slot></div>
+          <figcaption>Frame rising</figcaption>
+        </figure>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1.3">
+          <div class="frame"><image-slot id="ph-str-4" placeholder="Drop image"></image-slot></div>
+          <figcaption>Topping out</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-str-5" placeholder="Drop image"></image-slot></div>
+          <figcaption>Structure complete</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 05 — THE PAVILION -->
+    <section class="chapter" id="ch05">
+      <div class="chapter-head">
+        <div class="ix">05 / 05</div>
+        <div class="meta">
+          <h2>The Pavilion</h2>
+          <p class="sub">The completed garden pavilion in use.</p>
+        </div>
+      </div>
+      <div class="row hero-row">
+        <figure class="fig">
+          <div class="frame"><image-slot id="ph-pav-1" placeholder="Drop image"></image-slot></div>
+          <figcaption>Finished pavilion</figcaption>
+        </figure>
+      </div>
+      <div class="row two">
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-pav-2" placeholder="Drop image"></image-slot></div>
+          <figcaption>In the garden</figcaption>
+        </figure>
+        <figure class="fig" style="flex:1">
+          <div class="frame"><image-slot id="ph-pav-3" placeholder="Drop image"></image-slot></div>
+          <figcaption>Detail at dusk</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer>
+      <div class="big">Built.</div>
+      <div class="meta">
+        <span class="wm"><b>HARD</b>LEAF</span> · Quartiergarten Hard<br />
+        Bullingerstrasse 90, 8004 Zürich<br />
+        20 photographs · 5 chapters
+      </div>
+      <a class="back" href="Module Assembly.html"><span class="arr">←</span> Back to the assembly sequence</a>
+    </footer>
+
+  </main>
+
+  <div id="moods">
+    <span class="label">Mood</span>
+    <button data-mood="paper" class="active">Paper</button>
+    <button data-mood="powder">Powder</button>
+    <button data-mood="invert">Invert</button>
+    <button data-mood="iris">Iris</button>
+  </div>
+
+  <script src="image-slot.js"></script>
+  <script src="cursor.js"></script>
+  <script>
+    /* hexagonal-node loader: CSS-driven spin → JS ease-to-stop, guaranteed fade */
+    (function () {
+      var loading = document.getElementById('loading');
+      if (!loading) return;
+      var hex = loading.querySelector('.hex');
+      if (hex) hex.classList.add('spin');
+      function decel() {
+        if (!hex) return;
+        var ang = 0;
+        try { var m = new DOMMatrixReadOnly(getComputedStyle(hex).transform); ang = Math.atan2(m.b, m.a) * 180 / Math.PI; } catch (e) {}
+        hex.classList.remove('spin');
+        hex.style.transform = 'rotate(' + ang + 'deg)';
+        var vel = 0.257, last = performance.now();
+        function fr(now) {
+          var dt = Math.min(now - last, 32); last = now;
+          ang += vel * dt; vel *= Math.pow(0.935, dt / 16.67);
+          if (vel < 0.012) { hex.style.transform = 'rotate(' + (Math.round(ang / 60) * 60) + 'deg)'; return; }
+          hex.style.transform = 'rotate(' + ang + 'deg)';
+          requestAnimationFrame(fr);
+        }
+        requestAnimationFrame(fr);
+      }
+      setTimeout(decel, 850);
+      setTimeout(function () { loading.classList.add('hidden'); }, 1950); // guaranteed fade
+    })();
+  </script>
+  <script>
+    (function () {
+      const KEY = 'hardleaf-mood';
+      function applyTheme(name) {
+        document.body.setAttribute('data-theme', name);
+        document.querySelectorAll('#moods button').forEach(b => b.classList.toggle('active', b.dataset.mood === name));
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+      }
+      document.querySelectorAll('#moods button').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.mood)));
+      window.addEventListener('keydown', (e) => {
+        const map = { '1': 'paper', '2': 'powder', '3': 'invert', '4': 'iris' };
+        if (map[e.key]) applyTheme(map[e.key]);
+      });
+      let saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      if (saved) applyTheme(saved);
+    })();
+  </script>
+</body>
+</html>
